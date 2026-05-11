@@ -1,0 +1,303 @@
+.pet-container {
+    position: fixed;
+    z-index: 99999;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    transition: none;
+}
+
+.pet-container.pet-dragging {
+    cursor: grabbing;
+}
+
+.pet-character {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    transition: filter 0.2s ease;
+    pointer-events: auto;
+}
+
+.pet-character:hover {
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6)) brightness(1.1);
+}
+
+.pet-idle-animate {
+    animation: pet-idle-bob 2s ease-in-out infinite;
+}
+
+@keyframes pet-idle-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.pet-reaction-bounce {
+    animation: pet-bounce 0.5s ease !important;
+}
+
+@keyframes pet-bounce {
+    0% { transform: scale(1) translateY(0); }
+    25% { transform: scale(1.2) translateY(-16px); }
+    50% { transform: scale(0.9) translateY(0); }
+    75% { transform: scale(1.05) translateY(-6px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
+.pet-reaction-spin {
+    animation: pet-spin 0.6s ease !important;
+}
+
+@keyframes pet-spin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(0.8); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+.pet-reaction-shake {
+    animation: pet-shake 0.5s ease !important;
+}
+
+@keyframes pet-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px) rotate(-5deg); }
+    40% { transform: translateX(8px) rotate(5deg); }
+    60% { transform: translateX(-6px) rotate(-3deg); }
+    80% { transform: translateX(6px) rotate(3deg); }
+}
+
+.pet-reaction-jump {
+    animation: pet-jump 0.6s ease !important;
+}
+
+@keyframes pet-jump {
+    0% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-30px) scale(1.1); }
+    50% { transform: translateY(-30px) scale(1.1) rotate(10deg); }
+    70% { transform: translateY(-15px) scale(1.05) rotate(-5deg); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+.pet-speech-bubble {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 8px;
+    background: var(--SmartThemeBlurTintColor, rgba(30, 30, 30, 0.95));
+    color: var(--SmartThemeBodyColor, #fff);
+    border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 40px;
+    text-align: center;
+}
+
+.pet-speech-bubble::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15));
+}
+
+.pet-speech-hidden {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.pet-speech-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#pet-settings-panel {
+    padding: 10px;
+    background-color: var(--SmartThemeBlurTintColor);
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.pet-section {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--SmartThemeBorderColor);
+}
+
+.pet-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.pet-section-title {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: var(--SmartThemeQuoteColor);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pet-setting-item {
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pet-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pet-hint {
+    font-size: 0.8em;
+    color: var(--SmartThemeBodyColor);
+    opacity: 0.6;
+    margin-left: 4px;
+}
+
+.pet-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.pet-slider-row input[type="range"] {
+    flex: 1;
+}
+
+.pet-slider-value {
+    min-width: 40px;
+    text-align: right;
+    font-size: 0.85em;
+    color: var(--SmartThemeBodyColor);
+}
+
+.pet-list-container {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pet-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pet-list-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.pet-list-item-active {
+    border-color: var(--SmartThemeQuoteColor);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.pet-list-item-preview {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+}
+
+.pet-list-item-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pet-list-item-name {
+    font-size: 0.9em;
+    color: var(--SmartThemeBodyColor);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pet-list-item-tag {
+    font-size: 0.7em;
+    color: var(--SmartThemeBodyColor);
+    opacity: 0.5;
+}
+
+.pet-list-item-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.pet-upload-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border: 2px dashed var(--SmartThemeBorderColor);
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pet-upload-area:hover {
+    border-color: var(--SmartThemeQuoteColor);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.pet-upload-area i {
+    font-size: 1.2em;
+    color: var(--SmartThemeQuoteColor);
+}
+
+.pet-upload-text {
+    font-size: 0.85em;
+    color: var(--SmartThemeBodyColor);
+    opacity: 0.7;
+}
+
+.pet-name-input {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .pet-character {
+        filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+    }
+
+    .pet-speech-bubble {
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .pet-list-container {
+        max-height: 200px;
+    }
+}

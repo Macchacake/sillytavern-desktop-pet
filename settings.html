@@ -1,0 +1,115 @@
+<div id="pet-settings-panel">
+
+  <div class="inline-drawer">
+    <div class="inline-drawer-toggle inline-drawer-header">
+      <b>🐾 桌宠</b>
+      <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+    </div>
+
+    <div class="inline-drawer-content">
+
+      <div class="pet-section">
+        <div class="pet-section-title">
+          <i class="fa-solid fa-power-off"></i>
+          <span>基本设置</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <label class="checkbox_label">
+            <input type="checkbox" id="pet-enabled-checkbox">
+            <span>启用桌宠</span>
+          </label>
+          <span class="pet-hint">在页面上显示浮动桌宠</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <label class="checkbox_label">
+            <input type="checkbox" id="pet-idle-checkbox">
+            <span>闲置动画</span>
+          </label>
+          <span class="pet-hint">桌宠空闲时上下浮动</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <label class="checkbox_label">
+            <input type="checkbox" id="pet-react-checkbox">
+            <span>聊天反应</span>
+          </label>
+          <span class="pet-hint">收到新消息时桌宠做出反应</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <label class="checkbox_label">
+            <input type="checkbox" id="pet-speech-checkbox">
+            <span>对话气泡</span>
+          </label>
+          <span class="pet-hint">点击桌宠时显示对话气泡</span>
+        </div>
+      </div>
+
+      <div class="pet-section">
+        <div class="pet-section-title">
+          <i class="fa-solid fa-pen"></i>
+          <span>桌宠名字</span>
+        </div>
+        <div class="pet-setting-item">
+          <input type="text" class="text_pole pet-name-input" id="pet-name-input" placeholder="给桌宠取个名字吧~" maxlength="20">
+        </div>
+      </div>
+
+      <div class="pet-section">
+        <div class="pet-section-title">
+          <i class="fa-solid fa-sliders"></i>
+          <span>外观调整</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <div class="pet-slider-row">
+            <label><i class="fa-solid fa-expand"></i> 大小</label>
+            <input type="range" id="pet-size-slider" min="32" max="128" step="4" value="64">
+            <span class="pet-slider-value" id="pet-size-value">64px</span>
+          </div>
+        </div>
+
+        <div class="pet-setting-item">
+          <div class="pet-slider-row">
+            <label><i class="fa-solid fa-gauge-high"></i> 速度</label>
+            <input type="range" id="pet-speed-slider" min="0.2" max="3.0" step="0.1" value="1.0">
+            <span class="pet-slider-value" id="pet-speed-value">1.0x</span>
+          </div>
+        </div>
+
+        <div class="pet-setting-item">
+          <button class="menu_button interactable" id="pet-reset-position-btn">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span>重置位置</span>
+          </button>
+          <span class="pet-hint">将桌宠移回默认位置</span>
+        </div>
+      </div>
+
+      <div class="pet-section">
+        <div class="pet-section-title">
+          <i class="fa-solid fa-paw"></i>
+          <span>选择桌宠</span>
+        </div>
+        <div class="pet-list-container" id="pet-list-container">
+        </div>
+      </div>
+
+      <div class="pet-section">
+        <div class="pet-section-title">
+          <i class="fa-solid fa-upload"></i>
+          <span>上传桌宠</span>
+        </div>
+        <div class="pet-upload-area" id="pet-upload-btn">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span class="pet-upload-text">点击上传自定义桌宠图片（支持 PNG/JPG/GIF，最大 2MB）</span>
+        </div>
+        <input type="file" id="pet-upload-input" accept="image/*" style="display: none;">
+      </div>
+
+    </div>
+  </div>
+
+</div>
