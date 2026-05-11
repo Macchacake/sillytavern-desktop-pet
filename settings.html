@@ -99,6 +99,36 @@
 
       <div class="pet-section">
         <div class="pet-section-title">
+          <i class="fa-solid fa-mobile-screen"></i>
+          <span>安卓桌宠连接</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <label class="checkbox_label">
+            <input type="checkbox" id="pet-android-enabled-checkbox">
+            <span>启用安卓连接</span>
+          </label>
+          <span class="pet-hint">允许安卓应用通过 WebSocket 连接</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <div class="pet-slider-row">
+            <label><i class="fa-solid fa-network-wired"></i> 端口</label>
+            <input type="number" class="text_pole pet-port-input" id="pet-android-port-input" min="1024" max="65535" value="8765" style="width:80px;">
+          </div>
+          <span class="pet-hint">WebSocket 服务端口（默认 8765）</span>
+        </div>
+
+        <div class="pet-setting-item">
+          <div class="pet-android-status">
+            <span id="pet-android-status-dot" class="pet-status-dot"></span>
+            <span id="pet-android-status">未连接</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pet-section">
+        <div class="pet-section-title">
           <i class="fa-solid fa-upload"></i>
           <span>上传桌宠</span>
         </div>

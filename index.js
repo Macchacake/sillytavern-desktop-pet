@@ -37,6 +37,8 @@ const defaultSettings = {
     petName: "",
     speechBubbleEnabled: true,
     speechBubbleDuration: 4000,
+    androidAppEnabled: false,
+    androidAppPort: 8765,
 };
 
 let petContainer = null;
@@ -44,8 +46,11 @@ let petElement = null;
 let speechBubble = null;
 let isDragging = false;
 let dragOffset = { x: 0, y: 0 };
-let idleAnimFrame = null;
 let currentReactionTimeout = null;
+let androidWs = null;
+let androidWsServer = null;
+let lastEventId = 0;
+const eventQueue = [];
 
 function getSettings() {
     if (!extension_settings[EXT_ID]) {
@@ -77,6 +82,120 @@ function getCurrentPetData() {
     return BUILT_IN_PETS[0];
 }
 
+function getPetStateForAndroid() {
+    const settings = getSettings();
+    const petData = getCurrentPetData();
+    return {
+        pet: petData,
+        size: settings.petSize,
+        animationSpeed: settings.animationSpeed,
+        idleAnimation: settings.idleAnimation,
+        petName: settings.petName,
+        speechBubbleEnabled: settings.speechBubbleEnabled,
+        speechBubbleDuration: settings.speechBubbleDuration,
+        position: settings.position,
+        enabled: settings.enabled,
+    };
+}
+
+function sendToAndroidApp(data) {
+    if (androidWs && androidWs.readyState === WebSocket.OPEN) {
+        androidWs.send(JSON.stringify(data));
+    }
+}
+
+function broadcastEvent(type, payload) {
+    lastEventId++;
+    const event = { id: lastEventId, type, payload, timestamp: Date.now() };
+    eventQueue.push(event);
+    if (eventQueue.length > 50) eventQueue.shift();
+    sendToAndroidApp(event);
+}
+
+function startAndroidBridge() {
+    const settings = getSettings();
+    if (!settings.androidAppEnabled) return;
+
+    try {
+        if (androidWsServer) {
+            androidWsServer.close();
+            androidWsServer = null;
+        }
+
+        const port = settings.androidAppPort || 8765;
+        const wsUrl = `ws://127.0.0.1:${port}`;
+
+        androidWs = new WebSocket(wsUrl);
+
+        androidWs.onopen = () => {
+            console.log("[Pet] 已连接到安卓桌宠应用");
+            sendToAndroidApp({ type: "init", payload: getPetStateForAndroid() });
+            const statusEl = document.getElementById("pet-android-status");
+            if (statusEl) statusEl.textContent = "已连接";
+            const statusDot = document.getElementById("pet-android-status-dot");
+            if (statusDot) statusDot.classList.add("pet-status-connected");
+        };
+
+        androidWs.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                handleAndroidMessage(data);
+            } catch (e) {
+                console.warn("[Pet] 收到无效消息:", e);
+            }
+        };
+
+        androidWs.onclose = () => {
+            console.log("[Pet] 与安卓桌宠应用断开连接");
+            const statusEl = document.getElementById("pet-android-status");
+            if (statusEl) statusEl.textContent = "未连接";
+            const statusDot = document.getElementById("pet-android-status-dot");
+            if (statusDot) statusDot.classList.remove("pet-status-connected");
+
+            if (getSettings().androidAppEnabled) {
+                setTimeout(() => startAndroidBridge(), 3000);
+            }
+        };
+
+        androidWs.onerror = () => {
+            const statusEl = document.getElementById("pet-android-status");
+            if (statusEl) statusEl.textContent = "连接失败，重试中...";
+        };
+    } catch (err) {
+        console.error("[Pet] 安卓桥接启动失败:", err);
+    }
+}
+
+function stopAndroidBridge() {
+    if (androidWs) {
+        androidWs.close();
+        androidWs = null;
+    }
+}
+
+function handleAndroidMessage(data) {
+    switch (data.type) {
+        case "get_state":
+            sendToAndroidApp({ type: "state", payload: getPetStateForAndroid() });
+            break;
+        case "update_position":
+            const settings = getSettings();
+            if (data.payload) {
+                settings.position = data.payload;
+                saveSettingsDebounced();
+            }
+            break;
+        case "pet_clicked":
+            triggerReaction("bounce");
+            showSpeechBubble(getRandomPetPhrase());
+            break;
+        case "pet_double_clicked":
+            triggerReaction("spin");
+            showSpeechBubble("好晕！💫");
+            break;
+    }
+}
+
 function createPetContainer() {
     if (petContainer) petContainer.remove();
 
@@ -92,7 +211,6 @@ function createPetContainer() {
     speechBubble.id = "pet-speech-bubble";
     speechBubble.classList.add("pet-speech-bubble", "pet-speech-hidden");
 
-    const settings = getSettings();
     updatePetAppearance();
     updatePetPosition();
 
@@ -135,6 +253,8 @@ function updatePetAppearance() {
     } else {
         petElement.classList.remove("pet-idle-animate");
     }
+
+    broadcastEvent("pet_updated", getPetStateForAndroid());
 }
 
 function updatePetPosition() {
@@ -269,15 +389,6 @@ function hidePet() {
     if (petContainer) petContainer.style.display = "none";
 }
 
-function destroyPetContainer() {
-    if (petContainer) {
-        petContainer.remove();
-        petContainer = null;
-        petElement = null;
-        speechBubble = null;
-    }
-}
-
 function onChatMessage() {
     const settings = getSettings();
     if (!settings.enabled || !settings.reactToChat) return;
@@ -285,7 +396,9 @@ function onChatMessage() {
     const chatPhrases = [
         "新消息！", "有人说话了~", "听到了听到了~", "好热闹！", "来消息啦~",
     ];
-    showSpeechBubble(chatPhrases[Math.floor(Math.random() * chatPhrases.length)]);
+    const phrase = chatPhrases[Math.floor(Math.random() * chatPhrases.length)];
+    showSpeechBubble(phrase);
+    broadcastEvent("chat_message", { phrase });
 }
 
 async function handlePetImageUpload(file) {
@@ -548,6 +661,44 @@ function bindSettingsEvents() {
         });
     }
 
+    const androidCb = document.getElementById("pet-android-checkbox");
+    if (androidCb) {
+        const settings = getSettings();
+        androidCb.checked = settings.androidAppEnabled;
+        androidCb.addEventListener("change", () => {
+            const settings = getSettings();
+            settings.androidAppEnabled = androidCb.checked;
+            saveSettingsDebounced();
+            if (settings.androidAppEnabled) {
+                startAndroidBridge();
+            } else {
+                stopAndroidBridge();
+            }
+        });
+    }
+
+    const androidPortInput = document.getElementById("pet-android-port");
+    if (androidPortInput) {
+        const settings = getSettings();
+        androidPortInput.value = settings.androidAppPort || 8765;
+        androidPortInput.addEventListener("change", () => {
+            const settings = getSettings();
+            settings.androidAppPort = parseInt(androidPortInput.value) || 8765;
+            saveSettingsDebounced();
+            if (settings.androidAppEnabled) {
+                stopAndroidBridge();
+                setTimeout(() => startAndroidBridge(), 500);
+            }
+        });
+    }
+
+    const androidConnectBtn = document.getElementById("pet-android-connect-btn");
+    if (androidConnectBtn) {
+        androidConnectBtn.addEventListener("click", () => {
+            startAndroidBridge();
+        });
+    }
+
     renderPetList();
 }
 
@@ -589,6 +740,10 @@ jQuery(async () => {
                 updatePetPosition();
             }
         });
+
+        if (settings.androidAppEnabled) {
+            setTimeout(() => startAndroidBridge(), 2000);
+        }
 
         console.log("[Pet] 桌宠插件初始化完成");
     } catch (err) {

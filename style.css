@@ -287,6 +287,31 @@
     width: 100%;
 }
 
+.pet-port-input {
+    text-align: center;
+}
+
+.pet-android-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85em;
+    color: var(--SmartThemeBodyColor);
+}
+
+.pet-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #666;
+    display: inline-block;
+}
+
+.pet-status-dot.pet-status-connected {
+    background: #4CAF50;
+    box-shadow: 0 0 6px rgba(76, 175, 80, 0.6);
+}
+
 @media (max-width: 768px) {
     .pet-character {
         filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
